@@ -33,6 +33,7 @@
     }
     window.gtag('consent','update',{analytics_storage:'granted',...advertising});
     window.gtag('config',id,{
+      send_page_view:false,
       allow_google_signals:false,
       allow_ad_personalization_signals:false,
       page_location:safeURL(location.href,true),
@@ -46,6 +47,7 @@
       initialized = true;
     }
     active = true;
+    window.gtag('event','page_view',{send_to:id,page_location:safeURL(location.href,true),page_referrer:safeURL(document.referrer,false),page_title:document.title});
   }
   function stop() {
     active = false;
