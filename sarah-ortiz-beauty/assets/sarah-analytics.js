@@ -62,18 +62,36 @@
     }
   }
   window.sarahTrack = function(name) {
-    if (active && ['phone_contact_click','text_contact_click','email_contact_click','booking_cta_click','booking_request_prepared'].includes(name)) {
+    if (active && ['phone_contact_click','text_contact_click','email_contact_click','booking_cta_click','booking_form_started','booking_request_prepared','booking_email_draft_click','booking_request_copy_click','booking_request_save_click'].includes(name)) {
       window.gtag('event',name,{send_to:id,page_location:safeURL(location.href,true),page_referrer:safeURL(document.referrer,false)});
     }
   };
+  // Report only interaction names, never form values, draft contents or contact links.
+  // A prepared request is an intent signal, not proof of a sent email or booked appointment.
+  let formStarted = false;
+  document.addEventListener('input', e => {
+    if (!active || formStarted || !(e.target instanceof Element) ||
+        !e.target.closest('#booking-form')) return;
+    formStarted = true;
+    window.sarahTrack('booking_form_started');
+  },true);
   document.addEventListener('click', e => {
-    const a = e.target instanceof Element && e.target.closest('a[href]');
-    if (!a) return;
-    const href = a.getAttribute('href') || '';
+    const control = e.target instanceof Element && e.target.closest('a[href],button');
+    if (!control) return;
+    if (control.id === 'copy' && control.closest('#booking-form')) {
+      window.sarahTrack('booking_request_copy_click');
+      return;
+    }
+    if (control.id === 'download' && control.closest('#booking-form')) {
+      window.sarahTrack('booking_request_save_click');
+      return;
+    }
+    const href = control.getAttribute('href') || '';
     if (/^tel:/i.test(href)) window.sarahTrack('phone_contact_click');
     else if (/^sms:/i.test(href)) window.sarahTrack('text_contact_click');
-    else if (/^mailto:/i.test(href)) window.sarahTrack('email_contact_click');
-    else if (/#booking$/i.test(href)) window.sarahTrack('booking_cta_click');
+    else if (/^mailto:/i.test(href)) {
+      window.sarahTrack(control.id === 'email-request' ? 'booking_email_draft_click' : 'email_contact_click');
+    } else if (/#booking$/i.test(href)) window.sarahTrack('booking_cta_click');
   },true);
   const style = document.createElement('style');
   style.textContent = '#sarah-analytics-panel{position:fixed;bottom:18px;right:18px;width:min(390px,calc(100vw - 32px));box-sizing:border-box;background:#fffaf7;color:#241720;border:1px solid #cdb9b1;border-radius:14px;box-shadow:0 8px 32px #24172035;z-index:1100;padding:15px;font:14px/1.45 system-ui,sans-serif}#sarah-analytics-panel[hidden]{display:none!important}#sarah-analytics-panel p{margin:5px 0 11px}#sarah-analytics-panel a{color:#65445b;text-decoration:underline}#sarah-analytics-panel .sarah-choice-actions{display:flex;gap:8px;flex-wrap:wrap}#sarah-analytics-panel button{border:1px solid #6b465c;border-radius:7px;padding:9px 12px;cursor:pointer;font:inherit;background:#fffaf7;color:#241720}#sarah-analytics-panel button[data-choice="allow"]{background:#36233a;color:white}#sarah-analytics-settings{background:none;color:inherit;border:0;padding:0;text-decoration:underline;font:inherit;text-align:left;cursor:pointer}@media(max-width:700px){#sarah-analytics-panel{right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px))}}';
