@@ -1,0 +1,29 @@
+/* Shared responsive header identity — transparent artwork retains its original aspect ratio. */
+.nav .brand.brand-logo {
+  display: block;
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  width: 250px;
+  height: 46px;
+  max-width: calc(100% - 64px);
+  line-height: 0;
+}
+.nav .brand.brand-logo img {
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: -4%;
+  width: 108%;
+  height: auto;
+  max-width: none;
+  transform: translateY(-50%);
+}
+.nav .brand.brand-logo:focus-visible { outline: 2px solid #e1b86f; outline-offset: 3px; }
+@media (min-width: 761px) and (max-width: 1070px) {
+  .nav .brand.brand-logo { width: clamp(150px, 21vw, 225px); }
+}
+@media (max-width: 760px) {
+  .nav .brand.brand-logo { width: clamp(168px, 57vw, 220px); height: 42px; }
+  .nav .menu-toggle { flex-shrink: 0; }
+}
